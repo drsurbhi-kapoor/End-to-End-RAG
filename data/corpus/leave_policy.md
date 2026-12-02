@@ -1,4 +1,8 @@
 AUDIENCE: employee | hr_leadership
+POLICY_ID: leave_policy
+POLICY_VERSION: 2026.1
+EFFECTIVE_DATE: 2026-01-01
+STATUS: active
 
 # Acme Corp — Leave Policy (2026)
 

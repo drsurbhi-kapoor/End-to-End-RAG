@@ -24,7 +24,13 @@ def build_context(hits: list[dict]) -> str:
     blocks = []
     for i, h in enumerate(hits, start=1):
         slug = h.get("source", f"chunk{i}")
-        blocks.append(f"### Context {i} [source: {slug}]\n{h['text']}")
+        meta = h.get("metadata") or {}
+        ver = meta.get("policy_version")
+        header = f"### Context {i} [source: {slug}"
+        if ver:
+            header += f" | policy_version: {ver}"
+        header += "]\n"
+        blocks.append(header + h["text"])
     return "\n\n".join(blocks)
 
 

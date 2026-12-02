@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 data/index/
 data/chunks.jsonl
+data/version_manifest.json
 .venv/
 .ipynb_checkpoints/
 .DS_Store

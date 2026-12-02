@@ -10,10 +10,10 @@ End-to-end **RAG engineering** lab for learning and interviews: ingest → **FAI
 
 | Area | Implementation |
 |------|------------------|
-| Chunking + metadata | `01_ingest.py` (`roles`, restricted docs) |
+| Chunking + metadata | `01_ingest.py` (`roles`, **policy version**, `content_hash`, manifest) |
 | Dense index | `02_index_dense.py` (FAISS + embeddings) |
 | Sparse index | `03_index_sparse.py` (BM25) |
-| Hybrid retrieval | `04_hybrid_search.py` (RRF, **RBAC before ranking**) |
+| Hybrid retrieval | `04_hybrid_search.py` (RRF, **RBAC + latest policy version** before ranking) |
 | Reranking | `05_rerank.py` |
 | Generation | `06_rag_answer.py` |
 | Grounding check | `07_grounding_check.py` |
@@ -108,6 +108,31 @@ Copy `env.example` → `.env`.
 | `DENSE_FETCH_K` | Extra dense candidates before role filtering |
 
 Documents use `AUDIENCE: employee | hr_leadership` at the top of each `.md` in `data/corpus/`.
+
+### Metadata versioning
+
+Each policy file can declare (see `leave_policy.md`):
+
+```text
+POLICY_ID: leave_policy
+POLICY_VERSION: 2026.1
+EFFECTIVE_DATE: 2026-01-01
+STATUS: active
+```
+
+`01_ingest.py` adds `content_hash` + `indexed_at`, writes `data/version_manifest.json` (gitignored), and chunk ids like `leave_policy@2026.1::0`.
+
+`leave_policy_2025_archive.md` is **superseded** (10 CL days). With `RETRIEVAL_LATEST_VERSION_ONLY=true` (default), retrieval drops superseded / non-latest chunks so answers use **12 CL** from 2026.1.
+
+```powershell
+python 04_hybrid_search.py --role employee "How many casual leave days?"
+# set ALLOW_SUPERSEDED_POLICIES=true to compare old 10-day chunks in results
+```
+
+| Env | Effect |
+|-----|--------|
+| `RETRIEVAL_LATEST_VERSION_ONLY` | Only newest `POLICY_VERSION` per `POLICY_ID` (default `true`) |
+| `ALLOW_SUPERSEDED_POLICIES` | Include `STATUS: superseded` chunks (default `false`) |
 
 ---
 

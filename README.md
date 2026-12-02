@@ -1,4 +1,4 @@
-# RAG Full Demo
+# End-to-End-RAG
 
 End-to-end **RAG engineering** demo: ingest → **FAISS (dense)** + **BM25 (sparse)** → **hybrid RRF** → **cross-encoder rerank** → grounded LLM answers → **role-based retrieval** → **sensitive-data guardrails** → custom eval + **Ragas**.
 

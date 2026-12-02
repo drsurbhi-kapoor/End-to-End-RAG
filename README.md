@@ -1,6 +1,6 @@
 # RAG Full Demo
 
-End-to-end **RAG engineering** lab for learning and interviews: ingest → **FAISS (dense)** + **BM25 (sparse)** → **hybrid RRF** → **cross-encoder rerank** → grounded LLM answers → **role-based retrieval** → **sensitive-data guardrails** → custom eval + **Ragas**.
+End-to-end **RAG engineering** demo: ingest → **FAISS (dense)** + **BM25 (sparse)** → **hybrid RRF** → **cross-encoder rerank** → grounded LLM answers → **role-based retrieval** → **sensitive-data guardrails** → custom eval + **Ragas**.
 
 **Corpus:** fake Acme Corp HR policies (`data/corpus/`). Archived blog markdown lives in `data/corpus_archive/` (not ingested by default).
 
@@ -152,10 +152,5 @@ data/corpus/          Active HR lab docs
 data/corpus_archive/  Old blog copies (optional experiments)
 src/01_.._10_*.py     Numbered pipeline scripts
 src/retrieval_policy.py  RBAC + sensitive query rules
+src/version_policy.py     Policy version / superseded filtering
 ```
-
----
-
-## Interview one-liner
-
-> Modular RAG with hybrid retrieval, reranking, role-based filtering before rank fusion, guardrails for executive compensation, and dual evaluation (golden rules + Ragas faithfulness/context metrics).

@@ -1,0 +1,62 @@
+"""Load markdown corpus, chunk, write data/chunks.jsonl."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+from config import CHUNK_OVERLAP, CHUNK_SIZE, CHUNKS_PATH, CORPUS_DIR
+from retrieval_policy import parse_document_audience
+
+
+def load_corpus_md() -> list[Document]:
+    docs: list[Document] = []
+    for path in sorted(CORPUS_DIR.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        slug = path.stem
+        audience = parse_document_audience(text, slug)
+        meta: dict[str, str] = {
+            "source": slug,
+            "path": str(path.name),
+            "roles": ",".join(audience),
+        }
+        if audience == ["hr_leadership"] or "SENSITIVITY: RESTRICTED" in text:
+            meta["sensitivity"] = "restricted"
+        docs.append(Document(page_content=text, metadata=meta))
+    return docs
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Ingest markdown corpus into chunks.jsonl")
+    parser.add_argument("--rebuild", action="store_true", help="Overwrite existing chunks file")
+    args = parser.parse_args()
+    if CHUNKS_PATH.is_file() and not args.rebuild:
+        print(f"Chunks exist: {CHUNKS_PATH} (use --rebuild)")
+        return
+    raw = load_corpus_md()
+    if not raw:
+        raise SystemExit(f"No *.md in {CORPUS_DIR}")
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+        separators=["\n\n", "\n", " ", ""],
+    )
+    chunks = splitter.split_documents(raw)
+    CHUNKS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with CHUNKS_PATH.open("w", encoding="utf-8") as f:
+        for i, doc in enumerate(chunks):
+            row = {
+                "id": f"{doc.metadata.get('source', 'doc')}::{i}",
+                "text": doc.page_content,
+                "metadata": doc.metadata,
+            }
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"Wrote {len(chunks)} chunks from {len(raw)} documents -> {CHUNKS_PATH}")
+
+
+if __name__ == "__main__":
+    main()

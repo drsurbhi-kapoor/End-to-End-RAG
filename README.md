@@ -25,8 +25,8 @@ End-to-end **RAG engineering** lab for learning and interviews: ingest → **FAI
 ## Setup (once)
 
 ```powershell
-git clone https://github.com/drsurbhi-kapoor/RAG-full-demo.git
-cd RAG-full-demo
+git clone https://github.com/drsurbhi-kapoor/End-to-End-RAG.git
+cd End-to-End-RAG
 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
